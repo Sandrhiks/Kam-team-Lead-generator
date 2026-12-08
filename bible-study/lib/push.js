@@ -108,11 +108,20 @@ async function send(vapid, subject, subscription, message, ttl = 6 * 3600) {
   return { ok: r.ok, status: r.status, gone: r.status === 404 || r.status === 410 };
 }
 
+// The push services browsers use (Chrome/Edge/Samsung: FCM or WNS, Firefox:
+// Mozilla, Safari: Apple). Anything else would let an account make the server
+// send requests to an address of its choosing. PUSH_EXTRA_HOSTS adds hosts (tests).
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+function pushHostAllowed(host) {
+  const extra = String(process.env.PUSH_EXTRA_HOSTS || "").split(",").map(s => s.trim()).filter(Boolean);
+  return PUSH_HOSTS.test(host) || extra.includes(host);
+}
+
 function validSubscription(sub) {
   if (!sub || typeof sub !== "object") return false;
   let url;
   try { url = new URL(sub.endpoint); } catch { return false; }
-  return url.protocol === "https:" && sub.endpoint.length <= 1024 &&
+  return url.protocol === "https:" && pushHostAllowed(url.hostname) && sub.endpoint.length <= 1024 &&
     unb64u(sub.keys && sub.keys.p256dh).length === 65 && unb64u(sub.keys && sub.keys.auth).length === 16;
 }
 

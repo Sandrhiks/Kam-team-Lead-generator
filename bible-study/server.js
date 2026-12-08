@@ -1,6 +1,6 @@
 "use strict";
 
-// Kam Team Bible Study Guide: static host + sign-in + progress sync + push reminders.
+// Disciples Workbook: static host + sign-in + progress sync + push reminders.
 // Every page and API call needs a signed-in member, except the sign-in page and
 // the few files it needs. Accounts reuse the lead generator's account code
 // (../lib/users.js); progress and push subscriptions live in ./lib/store.js.
@@ -51,7 +51,7 @@ async function initVapid() {
 
 // Pages and files anyone may load without signing in.
 const PUBLIC_PATHS = new Set([
-  "/login", "/login.html", "/kam-team-logo.png", "/styles.css", "/icon.svg",
+  "/login", "/login.html", "/apple-touch-icon.png", "/styles.css", "/icon.svg",
   "/manifest.webmanifest", "/sw.js", "/config.js", "/api.js", "/api/health",
 ]);
 
@@ -59,7 +59,7 @@ const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml",
-  ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8",
+  ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".mp3": "audio/mpeg",
 };
 
 /* ---------------- Helpers ---------------- */
@@ -103,9 +103,12 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
+// Behind a proxy (Render, Fly, Railway) the client's address is the LAST entry
+// of X-Forwarded-For, the one the proxy added. Earlier entries are whatever the
+// client sent, so trusting the first would let anyone dodge the rate limits.
 function clientIp(req) {
-  const fwd = req.headers["x-forwarded-for"];
-  return (fwd ? String(fwd).split(",")[0].trim() : req.socket.remoteAddress) || "unknown";
+  const fwd = String(req.headers["x-forwarded-for"] || "").split(",").map(s => s.trim()).filter(Boolean);
+  return fwd[fwd.length - 1] || req.socket.remoteAddress || "unknown";
 }
 
 function isHttps(req) {
@@ -295,7 +298,7 @@ async function handlePush(req, res, pathname, user) {
   if (pathname === "/api/push/test") {
     if (testPushLimited(user.email)) return sendJson(res, 429, { ok: false, error: "Wait a few minutes before sending another test." });
     const n = await sendToUser(user.email, {
-      title: "Reminders are on \u{2705}", body: "This is how your Bible study reminders will look.", url: "/#today", tag: "test",
+      title: "Reminders are on \u{2705}", body: "This is how your devotion reminders will look.", url: "/#today", tag: "test",
     });
     return n ? sendJson(res, 200, { ok: true, sent: n })
       : sendJson(res, 404, { ok: false, error: "No device is subscribed yet. Turn on notifications first." });
@@ -313,11 +316,24 @@ function serveFile(req, res, rel) {
     const ext = path.extname(file).toLowerCase();
     // The app shell changes with each release, so let the service worker do the caching.
     const fresh = ext === ".html" || ext === ".js" || ext === ".css" || ext === ".webmanifest";
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": MIME[ext] || "application/octet-stream",
-      "Content-Length": st.size,
       "Cache-Control": fresh ? "no-cache" : "public, max-age=86400",
-    });
+      "Accept-Ranges": "bytes",
+    };
+    // Audio players (Safari especially) ask for byte ranges.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2]));
+      let end = m[1] && m[2] ? Math.min(Number(m[2]), st.size - 1) : st.size - 1;
+      if (start > end || start >= st.size) {
+        res.writeHead(416, { "Content-Range": `bytes */${st.size}` }); return res.end();
+      }
+      res.writeHead(206, { ...headers, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Content-Length": end - start + 1 });
+      if (req.method === "HEAD") return res.end();
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...headers, "Content-Length": st.size });
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).pipe(res);
   });
@@ -415,7 +431,7 @@ server.tick = tick;
 if (require.main === module) {
   server.ready.then(() => {
     server.listen(PORT, () => {
-      console.log(`Kam Team Bible Study Guide on http://localhost:${PORT}`);
+      console.log(`Disciples Workbook on http://localhost:${PORT}`);
       console.log(`Data stored in: ${store.kind}`);
       console.log(ALLOWED_EMAILS.includes("*") ? "Sign-up: open to anyone" : `Sign-up: limited to ${ALLOWED_EMAILS.join(", ") || "the first account"}`);
       startScheduler();

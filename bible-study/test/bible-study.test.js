@@ -8,7 +8,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "kbs-test-"));
-Object.assign(process.env, { SESSION_SECRET: "test-secret", DATA_DIR: dataDir, DATABASE_URL: "", ALLOWED_EMAILS: "*" });
+Object.assign(process.env, { SESSION_SECRET: "test-secret", DATA_DIR: dataDir, DATABASE_URL: "", ALLOWED_EMAILS: "*", PUSH_EXTRA_HOSTS: "push.test" });
 
 // Capture outbound pushes instead of sending them.
 const pushed = [];
@@ -58,10 +58,11 @@ test("signed-out visitors get the sign-in page; its assets stay public", async (
   assert.strictEqual(login.status, 200);
   const html = await login.text();
   assert.match(html, /Create account/);
+  assert.match(html, /Disciples Workbook/);
   assert.match(html, /Kam Team Publishing/);
   assert.match(html, /Arty Incognito/);
   assert.match(html, /Sandrhiks Builder/);
-  for (const p of ["/styles.css", "/sw.js", "/manifest.webmanifest", "/icon.svg"]) assert.strictEqual((await req(p)).status, 200, p);
+  for (const p of ["/styles.css", "/sw.js", "/manifest.webmanifest", "/icon.svg", "/apple-touch-icon.png"]) assert.strictEqual((await req(p)).status, 200, p);
   assert.strictEqual((await req("/app.js")).status, 401);
   assert.strictEqual((await req("/api/progress")).status, 401);
 });
@@ -74,7 +75,7 @@ test("sign in, see the app, sign out", async () => {
   const c = cookieOf(ok);
   const app = await req("/", { cookie: c });
   assert.strictEqual(app.status, 200);
-  assert.match(await app.text(), /Bible Study Guide/);
+  assert.match(await app.text(), /Disciples Workbook/);
   const me = await (await req("/auth/me", { cookie: c })).json();
   assert.deepStrictEqual(me, { ok: true, email: "member@church.test", name: "Ana Cruz" });
   const out = await req("/auth/logout", { method: "POST", cookie: c });
@@ -138,6 +139,12 @@ test("subscribing a device, test push, and the reminder scheduler", async () => 
   assert.strictEqual(key.publicKey, server.vapid.publicKey);
 
   assert.strictEqual((await req("/api/push/subscribe", { method: "POST", cookie, body: { subscription: { endpoint: "http://insecure.test" } } })).status, 400);
+  // Only real push services: otherwise the server could be made to call any address.
+  const elsewhere = fakeSubscription("https://attacker.example/hook").sub;
+  assert.strictEqual((await req("/api/push/subscribe", { method: "POST", cookie, body: { subscription: elsewhere } })).status, 400);
+  assert.ok(push.validSubscription(Object.assign({}, elsewhere, { endpoint: "https://fcm.googleapis.com/fcm/send/abc" })));
+  assert.ok(push.validSubscription(Object.assign({}, elsewhere, { endpoint: "https://web.push.apple.com/abc" })));
+  assert.ok(!push.validSubscription(Object.assign({}, elsewhere, { endpoint: "https://evilfcm.googleapis.com.attacker.example/x" })));
   const dev = fakeSubscription("https://push.test/device-1");
   assert.strictEqual((await req("/api/push/subscribe", { method: "POST", cookie, body: { subscription: dev.sub } })).status, 200);
 
@@ -180,6 +187,7 @@ test("daily reminder respects time, days and today's reading", () => {
   const data = d => ({ settings: { tz: "Asia/Manila", reminders: { daily: Object.assign({ on: true, time: "06:30", days: [] }, d) } }, log: {}, next: {} });
 
   assert.strictEqual(dueReminders(data({}), now).length, 1);
+  assert.strictEqual(dueReminders(data({}), now)[0].url, "/#devotion", "the daily reminder opens the devotion page");
   assert.strictEqual(dueReminders(data({ time: "06:31" }), now).length, 0);
   assert.strictEqual(dueReminders(data({ days: [0, 6] }), now).length, 0);
   assert.strictEqual(dueReminders(data({ on: false }), now).length, 0);

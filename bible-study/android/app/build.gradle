@@ -1,4 +1,4 @@
-// Kam Team Bible Study Guide for Android: a Trusted Web Activity that opens the
+// Disciples Workbook for Android: a Trusted Web Activity that opens the
 // GitHub Pages site full screen in Chrome. See bible-study/android/README.md.
 plugins { id "com.android.application" }
 

@@ -1,4 +1,4 @@
-// Kam Team Bible Study Guide — curriculum.
+// Disciples Workbook — curriculum.
 // Patterned on the G12 "Ladder of Success" (Win → Consolidate → Disciple → Send):
 // Life Class, Pre-Encounter, Encounter, Post-Encounter, School of Leaders 1-3,
 // Re-Encounter and the Send practicum. The lesson text here is original Kam Team

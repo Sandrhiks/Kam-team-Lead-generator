@@ -1,4 +1,4 @@
--- Kam Team Bible Study Guide on GitHub Pages + Supabase: database setup.
+-- Disciples Workbook on GitHub Pages + Supabase: database setup.
 -- Paste this into Supabase → SQL Editor → New query → Run. Safe to run again.
 --
 -- Members sign in with Supabase Auth. Each member can read only their own
@@ -93,7 +93,9 @@ DECLARE
   ep TEXT := p_sub ->> 'endpoint';
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000'; END IF;
-  IF ep IS NULL OR ep !~ '^https://' OR length(ep) > 2000
+  -- Only the push services browsers use, so nobody can point reminders at another address.
+  IF ep IS NULL OR ep !~ '^https://([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)/'
+     OR length(ep) > 2000
      OR jsonb_typeof(p_sub -> 'keys' -> 'p256dh') IS DISTINCT FROM 'string'
      OR jsonb_typeof(p_sub -> 'keys' -> 'auth') IS DISTINCT FROM 'string'
      OR length(p_sub -> 'keys' ->> 'p256dh') > 200 OR length(p_sub -> 'keys' ->> 'auth') > 100 THEN

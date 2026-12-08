@@ -1,4 +1,4 @@
-// Kam Team Bible Study Guide — kbs-push Edge Function (Supabase + GitHub Pages).
+// Disciples Workbook — kbs-push Edge Function (Supabase + GitHub Pages).
 // One function, three actions, all POST {"action": ...}:
 //   key   anyone      the public push key the app subscribes with
 //   test  signed in   sends a test notification to the caller's devices
@@ -57,9 +57,13 @@ function setup(): Promise<string> {
 /* ---------------- Sending ---------------- */
 // Returns how many devices it reached. Devices the push service says are gone
 // (404/410) are removed.
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+
 async function sendTo(subs: Sub[], msg: Message): Promise<number> {
   let n = 0;
   for (const sub of subs) {
+    // Rows saved before pages.sql checked the address: never call anything but a push service.
+    if (!PUSH_HOSTS.test(sub.endpoint)) continue;
     try {
       await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 3600 });
       n++;
@@ -138,7 +142,7 @@ async function handle(req: Request): Promise<Response> {
     }
     const subs = (await sql`SELECT sub FROM public.kbs_push WHERE user_id = ${userId}`).map(r => r.sub as Sub);
     const sent = await sendTo(subs, {
-      title: "Reminders are on \u{2705}", body: "This is how your Bible study reminders will look.", url: "#today", tag: "test",
+      title: "Reminders are on \u{2705}", body: "This is how your devotion reminders will look.", url: "#today", tag: "test",
     });
     return sent ? reply(200, { ok: true, sent })
       : reply(404, { ok: false, error: "No device is subscribed yet. Turn on notifications first." });

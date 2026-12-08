@@ -48,12 +48,12 @@ function dueReminders(data, now = new Date()) {
       const last = days[days.length - 1];
       const away = last ? daysBetween(last, date) : 0;
       const streak = Number(data && data.streak) || 0;
-      let title = "Time with God \u{1F64F}";
-      let body = next.reading ? `Today's reading: ${next.reading}.` : "Open your Bible and today's workbook page.";
+      let title = "Devotion time \u{1F64F}";
+      let body = next.reading ? `Open the app for today's devotion: ${next.reading}.` : "Open the app for today's devotion and workbook page.";
       if (next.lesson) body += ` Next lesson: ${next.lesson}.`;
       if (away >= 3) { title = "We saved your seat \u{1F4D6}"; body = `It's been ${away} days. Pick up where you left off — ${next.reading || "one chapter"} is enough for today.`; }
       else if (streak >= 2) title = `Keep your ${streak}-day streak going \u{1F525}`;
-      out.push({ key: `daily:${date}`, title, body, url: "/#today" });
+      out.push({ key: `daily:${date}`, title, body, url: "/#devotion" });
     }
   }
 

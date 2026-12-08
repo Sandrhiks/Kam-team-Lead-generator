@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bible Study Guide · Sign in</title>
-<meta name="description" content="Kam Team Bible Study Guide — Life Class, Encounter and School of Leaders workbook with daily reminders.">
+<title>Disciples Workbook · Sign in</title>
+<meta name="description" content="Disciples Workbook — Life Class, Encounter and School of Leaders workbook with daily reminders.">
 <meta name="theme-color" content="#141414">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="kam-team-logo.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
@@ -17,13 +17,13 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="kam" viewBox="0 0 748 1098"><polygon fill="currentColor" points="374,0 748,403 628,515 374,242 120,515 0,403"/><polygon fill="currentColor" points="120,583 374,856 628,583 748,695 374,1098 0,695"/></symbol>
+  <symbol id="dw" viewBox="0 0 512 512"><path d="M84 214c60-28 122-26 172 10v212c-50-36-112-38-172-10z" fill="#E2B457"/><path d="M428 214c-60-28-122-26-172 10v212c50-36 112-38 172-10z" fill="#F3E3B8"/><rect x="238" y="62" width="36" height="134" rx="6" fill="currentColor"/><rect x="198" y="98" width="116" height="34" rx="6" fill="currentColor"/></symbol>
 </svg>
 <div class="auth">
 <main class="card">
   <div class="brand">
-    <svg class="mark" aria-hidden="true"><use href="#kam"/></svg>
-    <div class="word">KAM TEAM<small>Bible Study Guide</small></div>
+    <svg class="mark" aria-hidden="true"><use href="#dw"/></svg>
+    <div class="word">DISCIPLES <span>WORKBOOK</span></div>
   </div>
 
   <div class="hero">
@@ -66,16 +66,6 @@
     <p class="foot">Already have an account? <button type="button" data-go="login">Sign in</button></p>
   </section>
 
-  <section id="twostep" class="hidden">
-    <form id="fCode" novalidate>
-      <h2 style="margin:0 0 6px;font-size:18px">Two-step sign-in</h2>
-      <p class="hint" style="margin:0 0 12px">Open your authenticator app and enter the 6-digit code for Kam Team.</p>
-      <div class="field"><label for="cCode">6-digit code</label><input type="text" id="cCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
-      <div class="err" id="cErr" role="alert"></div>
-      <button class="btn primary" type="submit">Verify</button>
-    </form>
-    <p class="foot"><button type="button" id="cCancel">Use a different account</button></p>
-  </section>
 </main>
 <p class="credit"><b>Kam Team Publishing</b><br>Powered by <b>Arty Incognito</b> &amp; <b>Sandrhiks Builder</b></p>
 </div>
@@ -101,32 +91,7 @@ document.querySelectorAll(".show").forEach(b=>b.onclick=()=>{
   const i=$(b.dataset.for); const vis=i.type==="password"; i.type=vis?"text":"password"; b.textContent=vis?"Hide":"Show";
 });
 if(location.hash==="#signup") show("signup");
-// Leaders who set up an authenticator app enter its code after their password.
-let factorId=null;
-async function finish(){
-  if(KBS.twoStep){
-    const t=await KBS.twoStep().catch(()=>null);
-    if(t&&t.needed&&t.factorId){
-      factorId=t.factorId;
-      ["login","signup"].forEach(id=>$(id).classList.add("hidden"));
-      document.querySelector(".tabs").classList.add("hidden");
-      $("twostep").classList.remove("hidden"); $("cCode").focus();
-      return;
-    }
-  }
-  location.replace(KBS.homeUrl);
-}
-$("cCancel").onclick=async()=>{ await KBS.logout(); location.replace(KBS.loginUrl); };
-$("fCode").onsubmit=async e=>{
-  e.preventDefault();
-  const btn=e.submitter||e.target.querySelector("button[type=submit]");
-  $("cErr").textContent=""; btn.disabled=true;
-  try{
-    const r=await KBS.twoStepVerify(factorId,$("cCode").value);
-    if(r.ok) location.replace(KBS.homeUrl); else $("cErr").textContent=r.error;
-  }catch{ $("cErr").textContent="Couldn't reach the server. Check your connection."; }
-  finally{ btn.disabled=false; }
-};
+function finish(){ location.replace(KBS.homeUrl); }
 
 // The Node server redirects signed-in members itself; with Supabase the page checks.
 if(KBS.mode==="supabase") KBS.me().then(m=>{ if(m) finish(); }).catch(()=>{});
