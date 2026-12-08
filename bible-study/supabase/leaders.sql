@@ -108,7 +108,9 @@ BEGIN
   RETURN jsonb_build_object('ok', true);
 END $$;
 
--- Joins the cell that owns this code. Returns the leader's name.
+-- Joins the cell that owns this code. Returns { name } of the leader, or
+-- { error: 'unknown' | 'too many' }. Wrong codes count towards the same limit
+-- as access codes, so cell codes can't be guessed either.
 CREATE OR REPLACE FUNCTION public.kbs_join_leader(p_code TEXT)
 RETURNS JSONB LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
@@ -116,8 +118,14 @@ DECLARE
   lid UUID;
 BEGIN
   IF uid IS NULL THEN RAISE EXCEPTION 'not signed in' USING ERRCODE = '28000'; END IF;
-  SELECT user_id INTO lid FROM public.kbs_roles WHERE code = upper(btrim(coalesce(p_code, '')));
-  IF lid IS NULL THEN RAISE EXCEPTION 'unknown code' USING ERRCODE = '22023'; END IF;
+  IF (SELECT count(*) FROM public.kbs_code_tries WHERE user_id = uid AND at > now() - interval '1 hour') >= 10 THEN
+    RETURN jsonb_build_object('error', 'too many');
+  END IF;
+  SELECT user_id INTO lid FROM public.kbs_roles WHERE code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  IF lid IS NULL THEN
+    INSERT INTO public.kbs_code_tries (user_id) VALUES (uid);
+    RETURN jsonb_build_object('error', 'unknown');
+  END IF;
   IF lid = uid THEN RAISE EXCEPTION 'that is your own code' USING ERRCODE = '22023'; END IF;
   INSERT INTO public.kbs_members (member_id, leader_id) VALUES (uid, lid)
   ON CONFLICT (member_id) DO UPDATE SET leader_id = EXCLUDED.leader_id, joined = now();

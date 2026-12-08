@@ -559,6 +559,8 @@ function normPhone(p){if(!p)return"";const d=String(p).replace(/\D/g,"");const n
 const phoneOk=p=>{const d=String(p).replace(/\D/g,"");return d.length===10||(d.length===11&&d[0]==="1");};
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast("This browser blocked saving. Download a backup now.");return false;}}};
+// Links from imports, Google or manual entry: only web addresses, never javascript: or data: URLs.
+function safeUrl(u){u=String(u||"").trim();if(/^https?:\/\//i.test(u))return u;if(!u||/^[a-z][a-z0-9+.-]*:/i.test(u))return "#";return "https://"+u;}
 function download(name,text,mime){const b=new Blob([text],{type:mime});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
 
 function score(l){
@@ -1082,8 +1084,8 @@ function renderDrawer(){
     <dl class="kv">
       <dt>Phone</dt><dd>${esc(l.phone||"—")}</dd><dt>Email</dt><dd>${esc(l.email||"—")}</dd>
       <dt>Property</dt><dd>${esc([l.address,l.city,l.state,l.zip].filter(Boolean).join(", ")||"—")}${gm?`<br><a href="${gm}" target="_blank" rel="noopener" style="color:inherit">Open in Google Maps</a>`:""}</dd>
-      ${l.website?`<dt>Website</dt><dd><a href="${esc(l.website)}" target="_blank" rel="noopener" style="color:inherit">${esc(l.website.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a></dd>`:""}
-      ${l.social?`<dt>Found on</dt><dd><a href="${esc(l.social)}" target="_blank" rel="noopener" style="color:inherit">${esc(l.source||"Open link")}</a></dd>`:""}
+      ${l.website?`<dt>Website</dt><dd><a href="${esc(safeUrl(l.website))}" target="_blank" rel="noopener" style="color:inherit">${esc(l.website.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,""))}</a></dd>`:""}
+      ${l.social?`<dt>Found on</dt><dd><a href="${esc(safeUrl(l.social))}" target="_blank" rel="noopener" style="color:inherit">${esc(l.source||"Open link")}</a></dd>`:""}
       <dt>County</dt><dd>${esc(l.county||"—")}${l.geoApprox?' <span class="muted">(pin approximate)</span>':""}</dd>
       <dt>Est. value</dt><dd>${money(l.value)}</dd><dt>Equity</dt><dd>${l.equity!==""&&l.equity!=null?esc(l.equity)+"%":"—"}</dd>
       <dt>Source</dt><dd>${esc(l.source||"—")}${l.caseNo?`<br><span class="muted">${esc(l.caseNo)}</span>`:""}</dd>
@@ -1403,7 +1405,9 @@ if(!S.set.ghl&&location.protocol!=="file:") fetch("/api/health").then(r=>r.ok?r.
 
 /* ---------------- CSV + backup ---------------- */
 const CSV_COLS=["name","type","status","phone","email","address","city","county","state","zip","lat","lng","value","equity","source","caseNo","dnc","consent","website","social","notes"];
-const cq=v=>{v=v==null?"":String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+// Cells starting with = + - @ (or a tab/CR) run as formulas in Excel and Sheets; a leading ' keeps them as text.
+// Phone numbers like +1 555… and negative numbers stay as they are.
+const cq=v=>{v=v==null?"":String(v);if(/^[=@\t\r]/.test(v)||/^[+-](?![\d\s(.])/.test(v))v="'"+v;return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
 const toCsv=list=>[CSV_COLS.join(",")].concat(list.map(l=>CSV_COLS.map(c=>cq(c==="type"?TYPES[l.type].label:c==="consent"?(l.consent?"yes":"no"):l[c])).join(","))).join("\r\n");
 function parseCsv(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x!==""))rows.push(row);row=[];}else f+=c;}row.push(f);if(row.some(x=>x!==""))rows.push(row);return rows;}
 const ALIAS={name:["name","owner","owner name","full name","contact","contact name","decedent","petitioner"],type:["type","lead type","category","list"],status:["status","stage"],phone:["phone","phone number","mobile","cell","telephone","phone 1"],email:["email","email address","e-mail","email 1"],address:["address","property address","street","situs address"],city:["city","property city"],county:["county"],state:["state","st","property state"],zip:["zip","zip code","postal code","zipcode"],lat:["lat","latitude"],lng:["lng","lon","long","longitude"],value:["value","est value","estimated value","market value","price"],equity:["equity","equity %","equity percent"],source:["source","lead source"],caseNo:["case","case #","case number","caseno","apn","record #","mls #"],dnc:["dnc","dnc status"],consent:["consent"],notes:["notes","note","comments"],website:["website","web","url","site"],social:["social","profile","profile link","linkedin","instagram","listing link"]};

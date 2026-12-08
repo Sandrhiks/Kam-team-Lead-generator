@@ -167,8 +167,12 @@
         return { ok: false, error: r && r.error === "too many" ? "Too many wrong codes. Wait an hour and try again." : "That access code isn't valid or was already used. Check it with your admin." };
       },
       async joinLeader(code) {
-        try { return { ok: true, leader: await call("kbs_join_leader", { p_code: code }) }; }
-        catch (e) { return { ok: false, error: /unknown code/.test(e.message) ? "No cell has that code. Check it with your leader." : /own code/.test(e.message) ? "That's your own cell code." : "Couldn't join. Try again." }; }
+        let r;
+        try { r = await call("kbs_join_leader", { p_code: code }); }
+        catch (e) { return { ok: false, error: /own code/.test(e.message) ? "That's your own cell code." : "Couldn't join. Try again." }; }
+        if (r && r.error === "too many") return { ok: false, error: "Too many wrong codes. Wait an hour and try again." };
+        if (!r || r.error) return { ok: false, error: "No cell has that code. Check it with your leader." };
+        return { ok: true, leader: r };
       },
       async leaveLeader() { return call("kbs_leave_leader"); },
       async members() { return call("kbs_my_members"); },

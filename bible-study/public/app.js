@@ -529,9 +529,9 @@
         </section>
         <section class="panel">
           ${S.prayers.length ? S.prayers.map(p => `<div class="prayer ${p.answered ? "answered" : ""}">
-              <input type="checkbox" data-pray="${p.id}" ${p.answered ? "checked" : ""} aria-label="Answered">
+              <input type="checkbox" data-pray="${esc(p.id)}" ${p.answered ? "checked" : ""} aria-label="Answered">
               <div class="txt">${esc(p.text)}<div class="muted" style="font-size:12px">${esc(p.cat || "")}${p.answered ? " · answered " + esc(new Date(p.answered).toLocaleDateString()) : ""}</div></div>
-              <button class="btn ghost small danger" data-unpray="${p.id}" aria-label="Delete">✕</button></div>`).join("")
+              <button class="btn ghost small danger" data-unpray="${esc(p.id)}" aria-label="Delete">✕</button></div>`).join("")
             : `<p class="empty">Add the people and needs you're praying for. Tick them when God answers.</p>`}
         </section>${credit()}`;
     }
@@ -550,7 +550,7 @@
       <h2 class="sec">Past entries</h2>
       <section class="panel">
         ${S.journal.length ? S.journal.map(j => `<article class="entry">
-            <div class="row between"><h4>${esc(j.ref)}</h4><span class="muted" style="font-size:12.5px">${esc(j.date)} <button class="btn ghost small danger" data-unsoap="${j.id}" aria-label="Delete entry">✕</button></span></div>
+            <div class="row between"><h4>${esc(j.ref)}</h4><span class="muted" style="font-size:12.5px">${esc(j.date)} <button class="btn ghost small danger" data-unsoap="${esc(j.id)}" aria-label="Delete entry">✕</button></span></div>
             ${j.s ? `<p class="serif"><span class="soap-letter">S</span>${esc(j.s)}</p>` : ""}
             ${j.o ? `<p><span class="soap-letter">O</span>${esc(j.o)}</p>` : ""}
             ${j.a ? `<p><span class="soap-letter">A</span>${esc(j.a)}</p>` : ""}

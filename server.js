@@ -104,9 +104,12 @@ function safeEqual(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
+// Behind a proxy (Render, Fly, Railway) the client's address is the LAST entry
+// of X-Forwarded-For, the one the proxy added. Earlier entries are whatever the
+// client sent, so trusting the first would let anyone dodge the rate limits.
 function clientIp(req) {
-  const fwd = req.headers["x-forwarded-for"];
-  return (fwd ? String(fwd).split(",")[0].trim() : req.socket.remoteAddress) || "unknown";
+  const fwd = String(req.headers["x-forwarded-for"] || "").split(",").map(s => s.trim()).filter(Boolean);
+  return fwd[fwd.length - 1] || req.socket.remoteAddress || "unknown";
 }
 
 function isHttps(req) {

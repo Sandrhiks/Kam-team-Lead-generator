@@ -42,6 +42,9 @@ test("leader and admin functions check the caller's role", () => {
   }
   // Wrong access codes are counted, so codes can't be guessed.
   assert.match(body("kbs_activate_leader"), /kbs_code_tries/);
+  assert.match(body("kbs_join_leader"), /kbs_code_tries/);
+  // Push reminders only go to real push services.
+  assert.match(read("supabase/pages.sql"), /fcm\\.googleapis\\.com/);
   // Nothing in leaders.sql is callable without signing in, and the tables aren't readable directly.
   assert.match(sql, /REVOKE EXECUTE[\s\S]+FROM PUBLIC, anon;/);
   assert.match(sql, /REVOKE ALL ON public\.kbs_roles, public\.kbs_members, public\.kbs_access_codes, public\.kbs_code_tries FROM anon, authenticated;/);

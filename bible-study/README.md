@@ -272,6 +272,8 @@ Reminders arrive even when the app is closed. The alert itself uses the phone's 
 
 This needs the GitHub Pages + Supabase version. Run `bible-study/supabase/leaders.sql` in the Supabase SQL Editor once, after `pages.sql`, **and again whenever that file changes** (it's safe to run again).
 
+**Updating from an earlier version:** run `pages.sql` and then `leaders.sql` again. `pages.sql` now only accepts devices registered with a real push service (Google, Apple, Microsoft, Mozilla).
+
 1. **Admins** make leader access codes: **Leader tab → Leader access codes → New access code**. Add who it's for, then send the code to the new leader. Each code works once; unused codes can be deleted.
 2. **New leaders** sign in to their own account, open the **Leader** tab and enter the access code. That activates them as a cell leader.
 3. The Leader tab then shows their **cell code**. They give it to their cell members, who enter it under **Me → My cell leader → Join**.
