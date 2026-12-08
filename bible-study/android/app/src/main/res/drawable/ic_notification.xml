@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Kam Team mark in white, for the status bar (Android tints it). -->
+<!-- The Disciples Workbook mark (open book and cross) in white, for the status bar (Android tints it). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="2000" android:viewportHeight="2000">
+    android:viewportWidth="512" android:viewportHeight="512">
     <path android:fillColor="#FFFFFFFF"
-        android:pathData="M613,849 L1000,431 L1388,849 L1263,965 L1000,683 L737,965 Z M613,1151 L737,1035 L1000,1318 L1263,1035 L1388,1151 L1000,1569 Z" />
+        android:pathData="M84,214c60,-28 122,-26 166,6v212c-50,-36 -112,-38 -166,-10z M428,214c-60,-28 -122,-26 -166,6v212c50,-36 112,-38 166,-10z M238,62h36v134h-36z M198,98h116v34h-116z" />
 </vector>

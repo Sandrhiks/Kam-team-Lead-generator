@@ -1,8 +1,8 @@
-# Kam Team Bible Study Guide
+# Disciples Workbook
 
 **Kam Team Publishing** · Powered by **Arty Incognito** & **Sandrhiks Builder**
 
-A Bible study workbook app built on the G12 *Ladder of Success*: **Win → Consolidate → Disciple → Send**. Members sign in, work through Life Class, Pre-Encounter, Encounter, Post-Encounter, School of Leaders (SOL) 1–3, Re-Encounter and the Send practicum, and climb five levels from **Seeker** to **Multiplier**. Daily reading, S.O.A.P. journaling, a prayer list, memory-verse practice and push reminders keep them in the Word between classes.
+**Disciples Workbook** (formerly the Kam Team Bible Study Guide) is a Bible study workbook app built on the G12 *Ladder of Success*: **Win → Consolidate → Disciple → Send**. Members sign in, work through Life Class, Pre-Encounter, Encounter, Post-Encounter, School of Leaders (SOL) 1–3, Re-Encounter and the Send practicum, and climb five levels from **Seeker** to **Multiplier**. Daily reading, S.O.A.P. journaling, a prayer list, memory-verse practice and push reminders keep them in the Word between classes.
 
 It installs to the phone's home screen (PWA), works offline, and syncs progress across devices. Android users can also install it as an app: **[download the APK](https://github.com/Sandrhiks/Kam-team-Lead-generator/releases/latest/download/kam-bible-study.apk)** (setup in [android/README.md](android/README.md)).
 
@@ -16,6 +16,7 @@ It installs to the phone's home screen (PWA), works offline, and syncs progress 
 - [GitHub Pages + Supabase](#github-pages--supabase)
 - [Configuration](#configuration)
 - [Notifications](#notifications)
+- [Cell leaders and access codes](#cell-leaders-and-access-codes)
 - [Customising the curriculum](#customising-the-curriculum)
 - [Suggested next features](#suggested-next-features)
 
@@ -97,6 +98,8 @@ The lesson text is original Kam Team Publishing material. It follows that struct
 ## Features
 
 - **Sign in / create account / sign out.** Passwords are hashed with scrypt, and sessions use a signed HttpOnly cookie. Signing out also turns off that device's reminders.
+- **Devotion time.** The daily reminder opens a devotion page that plays a worship tune (the Doxology, a public-domain hymn), then walks through prayer, today's reading and a S.O.A.P. note.
+- **Leader.** Cell leaders activate with an access code from an admin, share their cell code with members, and follow their members' progress. See [Cell leaders and access codes](#cell-leaders-and-access-codes).
 - **Today.** Greeting, level and progress, streak, today's chapter (opens in the member's Bible version), the next lesson, and the top prayer requests. It also shows banners for a missed reading or cell day.
 - **Path.** The full ladder with every track, lesson, lock state and certificate.
 - **Workbook lesson.** The six-step page described above.
@@ -257,13 +260,32 @@ Copy `bible-study/.env.example` to `bible-study/.env`:
 
 ## Notifications
 
-Members turn them on in **Me → Reminders → Turn on**. Each device subscribes to Web Push, and the server's once-a-minute scheduler sends:
+The Today page invites every member to turn on the **daily devotion reminder** (one tap, with a time picker). They can also turn reminders on in **Me → Reminders → Turn on**. If notifications are already allowed on a device that isn't subscribed yet (a new phone, cleared data), the app subscribes it by itself. Each device subscribes to Web Push, and the server's once-a-minute scheduler sends:
 
-- **Daily study reminder** at their chosen time and days, with today's chapter and next lesson. It's skipped if they've already read today. After 3 or more days away it becomes a "we saved your seat" message, and it mentions their streak when they have one.
+- **Daily devotion reminder** at their chosen time and days. Tapping it opens the **Devotion time** page, which plays the worship tune. Sent with today's chapter and next lesson. It's skipped if they've already read today. After 3 or more days away it becomes a "we saved your seat" message, and it mentions their streak when they have one.
 - **Cell group reminder** on the day their cell meets, with their own note (place, what to bring).
 - **Evening verse review** with the next verse to memorize.
 
-Reminders arrive even when the app is closed. Supported platforms: Chrome, Edge and Firefox on Android and desktop, and Safari on iOS 16.4+ once the app is **added to the Home Screen** (the app shows iPhone users this tip). On a device that can't subscribe, the app falls back to a local notification while it's open. **Send test** checks the setup.
+Reminders arrive even when the app is closed. The alert itself uses the phone's normal notification sound (browsers and Android web apps can't set a custom ringtone); the worship tune plays when the member opens the reminder, and also plays by itself if the app is open at devotion time. Members can turn the tune off under **Me → Reminders**. Supported platforms: Chrome, Edge and Firefox on Android and desktop, and Safari on iOS 16.4+ once the app is **added to the Home Screen** (the app shows iPhone users this tip). On a device that can't subscribe, the app falls back to a local notification while it's open. **Send test** checks the setup.
+
+## Cell leaders and access codes
+
+This needs the GitHub Pages + Supabase version. Run `bible-study/supabase/leaders.sql` in the Supabase SQL Editor once, after `pages.sql`, **and again whenever that file changes** (it's safe to run again).
+
+1. **Admins** make leader access codes: **Leader tab → Leader access codes → New access code**. Add who it's for, then send the code to the new leader. Each code works once; unused codes can be deleted.
+2. **New leaders** sign in to their own account, open the **Leader** tab and enter the access code. That activates them as a cell leader.
+3. The Leader tab then shows their **cell code**. They give it to their cell members, who enter it under **Me → My cell leader → Join**.
+4. Leaders see each member's level, lessons, reading, streak and last activity (not their answers, journal or prayers), and who has gone quiet for 7+ days.
+
+After 10 wrong access codes in an hour, an account has to wait before trying again, so codes can't be guessed. Admins can still make someone a leader or admin by email at the bottom of the Leader tab. Leaders no longer need an authenticator app (two-step sign-in); earlier versions asked for one.
+
+Make yourself the first admin by running this once in the SQL Editor, with your email:
+
+```sql
+INSERT INTO public.kbs_roles (user_id, role)
+  SELECT id, 'admin' FROM auth.users WHERE email = 'you@example.com'
+  ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
+```
 
 ## Customising the curriculum
 
@@ -278,7 +300,7 @@ Everything is in `public/curriculum.js`:
 
 These fit the G12 model and are the natural next steps:
 
-1. **Leader / consolidator dashboard.** Link each member to their cell leader. The leader sees their disciples' level, streak and last activity, and gets an alert when someone goes quiet for 7 days. This is consolidation made visible.
+1. **Quiet-member alerts.** The Leader tab already shows who has gone quiet for 7 days; a push to the leader when it happens would make follow-up easier.
 2. **Cell group space.** Each group gets a meeting schedule, an attendance check-in, the week's lesson discussion guide (Welcome, Worship, Word, Works), and a shared prayer wall.
 3. **Encounter registration.** Members sign up for Encounter and Re-Encounter weekends inside the app. Leaders mark attendance, which unlocks the Encounter track automatically.
 4. **"My three to win" tracker.** Promote the prayer list category into a small pipeline: praying → invited → attended cell → Life Class.

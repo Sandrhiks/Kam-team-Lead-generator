@@ -1,4 +1,4 @@
-// Kam Team Bible Study Guide — kbs-push Edge Function (Supabase + GitHub Pages).
+// Disciples Workbook — kbs-push Edge Function (Supabase + GitHub Pages).
 // One function, three actions, all POST {"action": ...}:
 //   key   anyone      the public push key the app subscribes with
 //   test  signed in   sends a test notification to the caller's devices

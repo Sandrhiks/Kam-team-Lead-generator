@@ -33,15 +33,18 @@ test("config.js defaults to the Node server", () => {
   assert.deepStrictEqual(window.KBS_CONFIG, {});
 });
 
-test("leader and admin functions require two-step sign-in", () => {
+test("leader and admin functions check the caller's role", () => {
   const sql = read("supabase/leaders.sql");
-  for (const fn of ["kbs_my_members", "kbs_remove_member", "kbs_team", "kbs_set_role"]) {
-    const body = sql.split(`FUNCTION public.${fn}(`)[1].split("END $$;")[0];
-    assert.match(body, /PERFORM public\.kbs_require_role\(/, `${fn} must call kbs_require_role`);
+  const body = fn => sql.split(`FUNCTION public.${fn}(`)[1].split("END $$;")[0];
+  for (const fn of ["kbs_my_members", "kbs_remove_member"]) assert.match(body(fn), /PERFORM public\.kbs_require_role\(false\)/, `${fn} must be leader-only`);
+  for (const fn of ["kbs_team", "kbs_set_role", "kbs_new_access_code", "kbs_access_codes", "kbs_delete_access_code"]) {
+    assert.match(body(fn), /PERFORM public\.kbs_require_role\(true\)/, `${fn} must be admin-only`);
   }
-  assert.match(sql, /'aal2'/);
-  // Nothing in leaders.sql is callable without signing in.
+  // Wrong access codes are counted, so codes can't be guessed.
+  assert.match(body("kbs_activate_leader"), /kbs_code_tries/);
+  // Nothing in leaders.sql is callable without signing in, and the tables aren't readable directly.
   assert.match(sql, /REVOKE EXECUTE[\s\S]+FROM PUBLIC, anon;/);
+  assert.match(sql, /REVOKE ALL ON public\.kbs_roles, public\.kbs_members, public\.kbs_access_codes, public\.kbs_code_tries FROM anon, authenticated;/);
 });
 
 test("the Pages workflow refuses a secret key as the public key", () => {

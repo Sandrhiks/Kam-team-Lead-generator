@@ -1,6 +1,6 @@
 {
-  "name": "Kam Team Bible Study Guide",
-  "short_name": "Bible Study",
+  "name": "Disciples Workbook",
+  "short_name": "Disciples",
   "description": "A G12-patterned Bible study workbook: Life Class, Encounter, School of Leaders and more, with daily reminders.",
   "start_url": "./#today",
   "scope": "./",
@@ -27,16 +27,10 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "kam-team-logo.png",
-      "sizes": "2000x2000",
-      "type": "image/png",
-      "purpose": "any"
     }
   ],
   "id": "./"

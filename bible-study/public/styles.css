@@ -1,4 +1,4 @@
-/* Kam Team Bible Study Guide — shared styles (app + sign-in). */
+/* Disciples Workbook — shared styles (app + sign-in). */
 :root{
   --bg:#F5F2EC; --panel:#FFFFFF; --panel-2:#FAF7F1; --line:#E4DDD1; --line-2:#D3CABB;
   --ink:#1B1A17; --muted:#6A655C; --primary:#141414; --on-primary:#FFFFFF;
@@ -34,8 +34,9 @@ a{color:inherit}
 
 /* ---------- Brand ---------- */
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.mark{width:18px;height:26px;flex:none;color:var(--ink)}
-.word{font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.14em;font-size:14px;line-height:1.1;white-space:nowrap}
+.mark{width:28px;height:28px;flex:none;color:var(--ink)}
+.word{font-weight:800;font-variation-settings:"wdth" 112;letter-spacing:.1em;font-size:14px;line-height:1.1;white-space:nowrap}
+.word span{color:var(--gold)}
 .word small{display:block;font-weight:500;font-variation-settings:"wdth" 100;letter-spacing:0;font-size:12px;color:var(--muted);margin-top:3px}
 .credit{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
 .credit b{color:var(--ink);font-weight:700}
@@ -80,6 +81,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:none}
 .tabs button[aria-selected="true"]{background:var(--primary);color:var(--on-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}
 .tabs button:hover,.seg button:hover{color:var(--ink);background:var(--gold-soft)}
 form{display:flex;flex-direction:column;gap:14px}
+form.row{flex-direction:row}
+form.row .field{min-width:160px}
 .pw{position:relative}
 .pw input{padding-right:64px}
 .show{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 6px}
@@ -232,8 +235,6 @@ h2.sec{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 /* Leader dashboard */
 .pill.warn{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger);border-color:transparent}
 .cellcode{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:.18em}
-.qr{display:block;width:200px;height:200px;margin:12px auto;background:#fff;border-radius:10px;padding:8px}
-.secret{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .mlist{list-style:none;margin:0;padding:0}
 .mlist li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .mlist li:first-child{border-top:0}
@@ -300,3 +301,8 @@ h2.sec{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:upperc
 .stop.right .stop-tracks{justify-content:flex-end}
 .stop-tracks span{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--muted);white-space:nowrap}
 .stop-tracks span.full{border-color:transparent;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+/* ---------- Devotion ---------- */
+.invite{border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-soft)}
+.invite .field{margin:0}
+.devotion-cta{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 14px}
+.devotion{background:linear-gradient(180deg,var(--gold-soft),var(--panel))}

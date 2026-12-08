@@ -1,11 +1,11 @@
-// Kam Team Bible Study Guide — service worker.
+// Disciples Workbook — service worker.
 // Keeps the app shell available offline and shows push reminders.
 // Paths are relative to this file, so the app works at a domain's root (the
 // Node server) or in a folder (GitHub Pages: /<repo>/).
 "use strict";
 
-const CACHE = "kbs-v4";
-const SHELL = ["./", "app.js", "api.js", "config.js", "curriculum.js", "styles.css", "icon.svg", "icon-192.png", "kam-team-logo.png", "manifest.webmanifest"];
+const CACHE = "kbs-v5";
+const SHELL = ["./", "app.js", "api.js", "config.js", "curriculum.js", "styles.css", "icon.svg", "icon-192.png", "apple-touch-icon.png", "manifest.webmanifest"];
 const SCOPE = new URL("./", self.location).pathname;
 // The Supabase client library, loaded from a CDN when the app uses Supabase.
 const LIBS = "https://cdn.jsdelivr.net/npm/@supabase/";
@@ -36,6 +36,8 @@ self.addEventListener("fetch", e => {
   if (url.origin !== location.origin) return;
   const rel = url.pathname.startsWith(SCOPE) ? url.pathname.slice(SCOPE.length) : url.pathname;
   if (rel.startsWith("api/") || rel.startsWith("auth/") || rel.startsWith("login")) return;
+  // Audio is fetched in byte ranges, which a cached copy can't answer; let the browser handle it.
+  if (rel.endsWith(".mp3")) return;
   e.respondWith(
     fetch(e.request).then(r => {
       // Only cache real pages, not the redirect to the sign-in page a signed-out visitor gets.
@@ -55,12 +57,13 @@ const appUrl = u => new URL(String(u || "#today").replace(/^\//, ""), self.regis
 self.addEventListener("push", e => {
   let msg = {};
   try { msg = e.data ? e.data.json() : {}; } catch { msg = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(msg.title || "Kam Team Bible Study", {
+  e.waitUntil(self.registration.showNotification(msg.title || "Disciples Workbook", {
     body: msg.body || "Time for today's study.",
     icon: "icon-192.png", // Android can't show SVG notification icons
     badge: "icon.svg",
     tag: msg.tag || "kbs",
     renotify: true,
+    vibrate: [200, 100, 200, 100, 400],
     data: { url: appUrl(msg.url) },
   }));
 });

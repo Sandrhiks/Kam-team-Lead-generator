@@ -1,6 +1,6 @@
 "use strict";
 
-// Kam Team Bible Study Guide: static host + sign-in + progress sync + push reminders.
+// Disciples Workbook: static host + sign-in + progress sync + push reminders.
 // Every page and API call needs a signed-in member, except the sign-in page and
 // the few files it needs. Accounts reuse the lead generator's account code
 // (../lib/users.js); progress and push subscriptions live in ./lib/store.js.
@@ -51,7 +51,7 @@ async function initVapid() {
 
 // Pages and files anyone may load without signing in.
 const PUBLIC_PATHS = new Set([
-  "/login", "/login.html", "/kam-team-logo.png", "/styles.css", "/icon.svg",
+  "/login", "/login.html", "/apple-touch-icon.png", "/styles.css", "/icon.svg",
   "/manifest.webmanifest", "/sw.js", "/config.js", "/api.js", "/api/health",
 ]);
 
@@ -415,7 +415,7 @@ server.tick = tick;
 if (require.main === module) {
   server.ready.then(() => {
     server.listen(PORT, () => {
-      console.log(`Kam Team Bible Study Guide on http://localhost:${PORT}`);
+      console.log(`Disciples Workbook on http://localhost:${PORT}`);
       console.log(`Data stored in: ${store.kind}`);
       console.log(ALLOWED_EMAILS.includes("*") ? "Sign-up: open to anyone" : `Sign-up: limited to ${ALLOWED_EMAILS.join(", ") || "the first account"}`);
       startScheduler();

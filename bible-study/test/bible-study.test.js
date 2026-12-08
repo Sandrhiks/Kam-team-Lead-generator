@@ -58,10 +58,11 @@ test("signed-out visitors get the sign-in page; its assets stay public", async (
   assert.strictEqual(login.status, 200);
   const html = await login.text();
   assert.match(html, /Create account/);
+  assert.match(html, /Disciples Workbook/);
   assert.match(html, /Kam Team Publishing/);
   assert.match(html, /Arty Incognito/);
   assert.match(html, /Sandrhiks Builder/);
-  for (const p of ["/styles.css", "/sw.js", "/manifest.webmanifest", "/icon.svg"]) assert.strictEqual((await req(p)).status, 200, p);
+  for (const p of ["/styles.css", "/sw.js", "/manifest.webmanifest", "/icon.svg", "/apple-touch-icon.png"]) assert.strictEqual((await req(p)).status, 200, p);
   assert.strictEqual((await req("/app.js")).status, 401);
   assert.strictEqual((await req("/api/progress")).status, 401);
 });
@@ -74,7 +75,7 @@ test("sign in, see the app, sign out", async () => {
   const c = cookieOf(ok);
   const app = await req("/", { cookie: c });
   assert.strictEqual(app.status, 200);
-  assert.match(await app.text(), /Bible Study Guide/);
+  assert.match(await app.text(), /Disciples Workbook/);
   const me = await (await req("/auth/me", { cookie: c })).json();
   assert.deepStrictEqual(me, { ok: true, email: "member@church.test", name: "Ana Cruz" });
   const out = await req("/auth/logout", { method: "POST", cookie: c });
@@ -180,6 +181,7 @@ test("daily reminder respects time, days and today's reading", () => {
   const data = d => ({ settings: { tz: "Asia/Manila", reminders: { daily: Object.assign({ on: true, time: "06:30", days: [] }, d) } }, log: {}, next: {} });
 
   assert.strictEqual(dueReminders(data({}), now).length, 1);
+  assert.strictEqual(dueReminders(data({}), now)[0].url, "/#devotion", "the daily reminder opens the devotion page");
   assert.strictEqual(dueReminders(data({ time: "06:31" }), now).length, 0);
   assert.strictEqual(dueReminders(data({ days: [0, 6] }), now).length, 0);
   assert.strictEqual(dueReminders(data({ on: false }), now).length, 0);
